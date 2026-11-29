@@ -83,6 +83,7 @@ final class TmonierSyliusB2bMcpExtension extends AbstractResourceExtension imple
     {
         // Grids are processed before this extension is loaded: the model class parameters have
         // to exist at prepend time.
+        /** @var list<array<string, mixed>> $configs */
         $configs = $container->getExtensionConfig($this->getAlias());
         /** @var array{endpoint_path: string|null, rate_limit: array{mcp_requests_per_minute: int, oauth_requests_per_minute: int, client_registrations_per_hour: int, cache_pool: string}, resources: array<string, array{classes: array{model: string}}>} $config */
         $config = $this->processConfiguration(new Configuration(), array_map(
@@ -156,7 +157,9 @@ final class TmonierSyliusB2bMcpExtension extends AbstractResourceExtension imple
         }
 
         $path = self::DEFAULT_ENDPOINT_PATH;
-        foreach ($container->getExtensionConfig('mcp') as $mcpConfig) {
+        /** @var list<array<string, mixed>> $mcpConfigs */
+        $mcpConfigs = $container->getExtensionConfig('mcp');
+        foreach ($mcpConfigs as $mcpConfig) {
             $http = $mcpConfig['http'] ?? null;
             $candidate = \is_array($http) ? ($http['path'] ?? null) : null;
             if (\is_string($candidate) && '' !== $candidate && !str_contains($candidate, '%')) {
