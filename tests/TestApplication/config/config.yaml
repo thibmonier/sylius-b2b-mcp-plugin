@@ -42,6 +42,11 @@ sylius_fixtures:
     suites:
         default:
             fixtures:
+                # The 20 random customers of Sylius (Faker, no seed) could draw the same e-mail twice and fail
+                # `sylius:fixtures:load` on uniq_7e82d5e6e7927c74 (US-326): only the custom shop@example.com is kept.
+                shop_user:
+                    options:
+                        random: 0
                 # Before the trade credit fixture: its orders must not pick "On account".
                 tmonier_company_accounts:
                     priority: -90
