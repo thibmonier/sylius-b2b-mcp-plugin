@@ -11,7 +11,7 @@ use Tmonier\SyliusB2bMcpPlugin\Entity\ConnectionInterface;
 use Tmonier\SyliusB2bMcpPlugin\Entity\OAuthToken;
 use Tmonier\SyliusB2bMcpPlugin\OAuth\TokenStore;
 
-/** A customer whose account is not usable (a checker refuses) gets neither a consent nor the /_mcp endpoint. */
+/** A customer whose account is not usable (a checker refuses) gets neither a consent nor the /mcp/shop endpoint. */
 final class AccountUsabilityTest extends WebTestCase
 {
     use B2bMcpTestTrait;

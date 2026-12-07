@@ -22,7 +22,7 @@ final readonly class B2bToolLoader implements LoaderInterface
     public function load(RegistryInterface $registry): void
     {
         foreach ($this->tools as $tool) {
-            $registry->registerTool($tool::getDefinition(), $tool::class, isManual: true);
+            $registry->registerTool($tool::getDefinition(), $tool::class);
         }
     }
 }

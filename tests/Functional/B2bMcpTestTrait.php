@@ -161,7 +161,7 @@ trait B2bMcpTestTrait
         if (null !== $this->mcpSessionId) {
             $headers['HTTP_MCP_SESSION_ID'] = $this->mcpSessionId;
         }
-        $this->client->request('POST', '/_mcp', [], [], $headers, json_encode($message, \JSON_THROW_ON_ERROR));
+        $this->client->request('POST', '/mcp/shop', [], [], $headers, json_encode($message, \JSON_THROW_ON_ERROR));
         $content = (string) $this->client->getResponse()->getContent();
         if ('' === $content) {
             return [];

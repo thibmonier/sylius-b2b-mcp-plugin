@@ -30,6 +30,7 @@ final readonly class ListMyOrdersTool implements B2bToolInterface
     {
         return new Tool(
             self::NAME,
+            null,
             [
                 'type' => 'object',
                 'properties' => [
