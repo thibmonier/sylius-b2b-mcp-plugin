@@ -105,11 +105,11 @@ l'autorisation : chaque validateur doit la cocher de nouveau lors d'un nouveau c
 | PHP | 8.2+ (8.3+ avec Sylius 2.3) |
 | Sylius | 2.2.9+, 2.3 |
 | Symfony | 7.4 (Sylius 2.2) ; 7.4, 8.x (Sylius 2.3) |
-| sylius/mcp-server-plugin | 0.2 (installé comme dépendance, avec symfony/mcp-bundle 0.3) |
+| sylius/mcp-server-plugin | 0.3 (installé comme dépendance, avec symfony/mcp-bundle 0.15 et mcp/sdk 0.9) |
 | league/oauth2-server | 9 (installé comme dépendance) |
 
 **Symfony 6.4 n'est pas pris en charge** : symfony/mcp-bundle, sur lequel repose le plugin MCP
-officiel, exige Symfony 7.3 ou supérieur. Le plugin officiel est en bêta (0.x) ; voir les
+officiel, exige Symfony 7.4 ou supérieur. Le plugin officiel est en bêta (0.x) ; voir les
 limitations connues.
 
 La boutique doit être accessible en **HTTPS sur un nom d'hôte public** : Claude et ChatGPT s'y
@@ -186,8 +186,11 @@ métadonnées OAuth utilisent `https` et l'hôte public.
    expirés, clients enregistrés mais jamais connectés, anciennes clés d'idempotence, entrées du
    journal d'audit plus anciennes que la durée de conservation).
 
-Le point d'accès MCP est le chemin HTTP de symfony/mcp-bundle : `https://your-shop.example.com/_mcp`
-avec sylius/mcp-server-plugin 0.2.
+Le point d'accès MCP est le chemin HTTP du serveur `sylius_shop` de symfony/mcp-bundle :
+`https://your-shop.example.com/mcp/shop` avec sylius/mcp-server-plugin 0.3.
+
+symfony/mcp-bundle 0.15 n'accepte par défaut que l'hôte `localhost`. Pour le nom d'hôte de votre boutique,
+listez-le sous `mcp.servers.sylius_shop.http.allowed_hosts` (voir la documentation du bundle).
 
 ## Connecter un assistant
 
@@ -196,7 +199,7 @@ Le client doit avoir un compte sur la boutique, sur le canal (nom d'hôte) de l'
 ### Claude (connecteur personnalisé)
 
 1. Dans Claude (web ou bureau) : *Settings > Connectors > Add custom connector*.
-2. Donnez-lui le nom de la boutique, l'URL `https://your-shop.example.com/_mcp`, sans identifiant
+2. Donnez-lui le nom de la boutique, l'URL `https://your-shop.example.com/mcp/shop`, sans identifiant
    de client (Claude s'enregistre lui-même).
 3. *Connect* : Claude ouvre la boutique ; le client se connecte et clique sur *Allow* sur la page
    de consentement. Avec les offres Team et Enterprise, un propriétaire doit parfois ajouter
@@ -204,13 +207,13 @@ Le client doit avoir un compte sur la boutique, sur le canal (nom d'hôte) de l'
 
 Claude utilise le callback `https://claude.ai/api/mcp/auth_callback` (et `claude.com`), autorisé
 par défaut. Claude Code se connecte depuis un callback local (`claude mcp add --transport http shop
-https://your-shop.example.com/_mcp`) : activez `allow_loopback_redirect_uris` pour lui.
+https://your-shop.example.com/mcp/shop`) : activez `allow_loopback_redirect_uris` pour lui.
 
 ### ChatGPT (mode développeur, Business et Enterprise)
 
 1. Activez le mode développeur (*Settings > Apps & Connectors > Advanced settings*), ou demandez à
    l'administrateur de l'espace de travail avec les offres Business et Enterprise.
-2. *Create* un connecteur (application) avec l'URL `https://your-shop.example.com/_mcp` et
+2. *Create* un connecteur (application) avec l'URL `https://your-shop.example.com/mcp/shop` et
    l'authentification OAuth ; ChatGPT s'enregistre lui-même.
 3. Connectez : ChatGPT ouvre la boutique pour la connexion et le consentement.
 
@@ -262,7 +265,7 @@ final class ApprovedRegistrationChecker implements AccountUsabilityCheckerInterf
 ```
 
 - Les vérificateurs sont interrogés lors du consentement OAuth (page et décision : un compte refusé reçoit un 403, aucune connexion et
-  aucun code d'autorisation) et à **chaque appel de `/_mcp`**, après la résolution du jeton : un jeton d'accès
+  aucun code d'autorisation) et à **chaque appel de `/mcp/shop`**, après la résolution du jeton : un jeton d'accès
   émis avant le refus reçoit un 403 `access_denied` avec `Cache-Control: private, no-store`, et le refus est
   écrit dans le journal d'audit (outil `account_usability`, résultat `refused`, avec votre raison).
 - Le premier refus l'emporte ; les vérificateurs suivants ne sont pas interrogés. Un vérificateur qui lève une exception refuse (échec fermé) : l'erreur est
@@ -280,7 +283,7 @@ Facultative, avec les valeurs par défaut :
 
 ```yaml
 tmonier_sylius_b2b_mcp:
-    endpoint_path: ~                 # defaults to mcp.http.path (symfony/mcp-bundle), then /_mcp
+    endpoint_path: ~                 # defaults to mcp.servers.sylius_shop.http.path (symfony/mcp-bundle), then /mcp/shop
     hidden_official_tools:           # tools of sylius/mcp-server-plugin not registered
         - create_order
         - add_item_to_order
@@ -323,12 +326,12 @@ outils invités fonctionnent alors à côté des outils B2B, avec un panier invi
 
 - **Une extension, pas un second serveur.** Les outils sont enregistrés sur le serveur de
   symfony/mcp-bundle via son point d'extension de chargeur (`mcp.loader`), le mécanisme utilisé par
-  sylius/mcp-server-plugin lui-même. Un décorateur du registre MCP écarte les outils officiels
+  sylius/mcp-server-plugin lui-même. Un décorateur du registre du serveur `sylius_shop` écarte les outils officiels
   masqués.
 - **Authentification.** Un écouteur de requête s'exécute avant le pare-feu sur la route MCP (décidé
   sur la route trouvée par le routeur, ce qui couvre les écritures encodées comme `/%5Fmcp`) : sans
   jeton bearer valide, la réponse est un 401 avec
-  `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource/_mcp"`,
+  `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource/mcp/shop"`,
   ce qui lance le parcours OAuth dans Claude et ChatGPT. Un cookie de session de la boutique ne
   suffit jamais. Après le pare-feu, l'utilisateur de la boutique devient le jeton de sécurité de la
   requête (les voters de Sylius et du plugin s'appliquent donc) et rien n'est stocké en session.
@@ -385,10 +388,8 @@ des demandes de devis.
 
 ## Limitations connues
 
-- **sylius/mcp-server-plugin est en bêta.** Sa version 0.2 taguée exige symfony/mcp-bundle 0.3 (janvier
-  2026) ; sa branche principale est passée à mcp-bundle 0.13 avec plusieurs serveurs (`/mcp/shop`), pas encore
-  taguée. Ce plugin cible la version 0.2 taguée ; l'enregistrement des outils devra être mis à jour lorsque
-  Sylius taguera la version suivante.
+- **sylius/mcp-server-plugin est en bêta.** Ce plugin cible sa version 0.3 (symfony/mcp-bundle 0.15,
+  mcp/sdk 0.9, point d'accès `/mcp/shop`) ; la prochaine version 0.x pourra demander une nouvelle mise à jour.
 - Les outils invités officiels qui restent (catalogue) appellent l'API de la boutique en HTTP en tant qu'invité, comme
   auparavant ; ils ne sont ni limités en débit ni audités par ce plugin.
 - Pas de paiement ni de finalisation de commande dans l'assistant (volontairement) : la commande dans l'assistant n'est

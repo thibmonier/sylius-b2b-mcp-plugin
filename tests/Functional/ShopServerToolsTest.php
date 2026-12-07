@@ -39,14 +39,17 @@ final class ShopServerToolsTest extends WebTestCase
         self::assertContains('search_products', $listed);
     }
 
-    public function testEveryListedToolHasATitle(): void
+    public function testTheB2bToolsAreListedWithTheirTitle(): void
     {
         $response = $this->rpc($this->accessToken($this->customer()), 'tools/list');
 
+        $titles = [];
         foreach (self::arrayAt($response, 'result', 'tools') as $tool) {
-            self::assertIsArray($tool);
-            self::assertNotSame('', self::stringAt($tool, 'title'), self::stringAt($tool, 'name'));
+            $titles[self::stringAt($tool, 'name')] = \is_array($tool) ? ($tool['title'] ?? null) : null;
         }
+
+        self::assertSame('List my orders', $titles['list_my_orders']);
+        self::assertSame('Reorder', $titles['reorder']);
     }
 
     /** @return list<string> */

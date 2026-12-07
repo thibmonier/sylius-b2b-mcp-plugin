@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 Sylius 2 plugin: B2B tools (orders, reorder, quick order, quotes, trade credit, checkout link)
-registered on the official Sylius MCP server (sylius/mcp-server-plugin 0.2, symfony/mcp-bundle
-0.3), with an OAuth 2.1 authorization server for shop customers (league/oauth2-server).
+registered on the official Sylius MCP server (sylius/mcp-server-plugin 0.3, symfony/mcp-bundle
+0.15, mcp/sdk 0.9), with an OAuth 2.1 authorization server for shop customers (league/oauth2-server).
 Design: `SPEC.md`. Public docs: `README.md`.
 
 ## Commands
@@ -27,7 +27,7 @@ SYLIUS_MCP_SERVER_API_SHOP_BASE_URI) and `.env.test.local` (DATABASE_URL). Datab
 `tmonier_sylius_b2b_mcp_dev` / `_test`, default fixture suite + company accounts, trade credit
 and quote request fixtures (`b2b@example.com`, `*@acme-industries.example.com` / `sylius`). Dev
 server: `symfony server:start -d --port=8099 --no-tls`, MCP endpoint
-`http://localhost:8099/_mcp` (use `localhost`: the fixture channel host name).
+`http://localhost:8099/mcp/shop` (use `localhost`: the fixture channel host name).
 
 ## Architecture
 
@@ -46,7 +46,7 @@ server: `symfony server:start -d --port=8099 --no-tls`, MCP endpoint
 - `Security/McpAuthenticationListener`: `kernel.request` priority 9 (bearer token, 401 with
   `resource_metadata`, rate limit) and 7 (shop user as security token, no session).
   `CurrentConnection` reads the `AuthenticatedConnection` from the request.
-- `Mcp/`: `B2bToolLoader` (tag `mcp.loader`), `HiddenToolsRegistry` (decorates `mcp.registry`),
+- `Mcp/`: `B2bToolLoader` (tag `mcp.loader`), `HiddenToolsRegistry` (decorates `mcp.server.sylius_shop.registry`),
   `ToolRunner` (auth, scope, idempotency, audit, refusals), `Tool/*` (one class per tool, service
   id = class, tags `mcp.tool` + `tmonier_b2b_mcp.tool`).
 - Optional tools: `config/services/{quick_order,quote_request,trade_credit,company_accounts}.php`
@@ -61,7 +61,7 @@ server: `symfony server:start -d --port=8099 --no-tls`, MCP endpoint
 - `Idempotency/IdempotencyStore` (DBAL), `Audit/ToolCallLogger`, `RateLimit/RateLimiter`
   (framework rate limiters prepended by the extension), `Command/`, `Menu/`.
 - Tests: `tests/Functional/B2bMcpTestTrait` creates its own data in a rolled-back transaction,
-  mints tokens directly, speaks JSON-RPC to `/_mcp`; the browser requests reset the entity
+  mints tokens directly, speaks JSON-RPC to `/mcp/shop`; the browser requests reset the entity
   manager, so helpers re-fetch entities (`managed()`). The test application enables every
   companion plugin and aliases the core adder publicly (`tests/TestApplication/config/services.php`).
 
@@ -78,6 +78,6 @@ server: `symfony server:start -d --port=8099 --no-tls`, MCP endpoint
   (`TranslationsTest`).
 - Tests never depend on the random Sylius fixtures (`NoSkippedTestsTest`); amounts that
   promotions may change are computed from the orders.
-- When sylius/mcp-server-plugin tags a version on mcp-bundle 0.13+: register the tools per
-  server (`mcp.servers.<name>.registry.tools` or the loader), and read the HTTP path of that
-  server for `endpoint_path`.
+- Tools are registered by `B2bToolLoader` with the tool service as handler (the bundle only gives the
+  SDK the services matching a server's `registry` patterns). `endpoint_path` defaults to
+  `mcp.servers.sylius_shop.http.path`, then `/mcp/shop`.

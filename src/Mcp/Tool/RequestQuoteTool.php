@@ -53,7 +53,7 @@ final readonly class RequestQuoteTool implements B2bToolInterface
     {
         return new Tool(
             self::NAME,
-            null,
+            'Request a quote',
             [
                 'type' => 'object',
                 'properties' => [

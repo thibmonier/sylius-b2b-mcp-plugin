@@ -50,7 +50,7 @@ final class Configuration implements ConfigurationInterface
             ->addDefaultsIfNotSet()
             ->children()
                 ->scalarNode('endpoint_path')
-                    ->info('Path of the MCP endpoint. Defaults to the "mcp.http.path" setting of symfony/mcp-bundle, then "/_mcp".')
+                    ->info('Path of the MCP endpoint. Defaults to "mcp.servers.sylius_shop.http.path" of symfony/mcp-bundle, then "/mcp/shop".')
                     ->defaultNull()
                 ->end()
                 ->arrayNode('hidden_official_tools')

@@ -30,7 +30,7 @@ final readonly class GetOrderTool implements B2bToolInterface
     {
         return new Tool(
             self::NAME,
-            null,
+            'Get an order',
             [
                 'type' => 'object',
                 'properties' => [
