@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 (2026-12-08)
 
 - Compatible with `sylius/mcp-server-plugin` 0.3 (`symfony/mcp-bundle` 0.15, `mcp/sdk` 0.9); 0.2 is no longer supported.
 - Breaking: the default MCP endpoint is `/mcp/shop` (was `/_mcp`), read from `mcp.servers.sylius_shop.http.path`.
