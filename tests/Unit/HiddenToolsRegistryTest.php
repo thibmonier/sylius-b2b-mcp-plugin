@@ -18,9 +18,9 @@ final class HiddenToolsRegistryTest extends TestCase
         $registry = new HiddenToolsRegistry($inner, Configuration::DEFAULT_HIDDEN_OFFICIAL_TOOLS);
 
         foreach (['complete_checkout', 'search_products', 'select_payment_method'] as $name) {
-            $registry->registerTool(new Tool($name, ['type' => 'object', 'properties' => []], null, null), 'strlen');
+            $registry->registerTool(new Tool($name, null, ['type' => 'object', 'properties' => new \stdClass()], null, null), 'strlen');
         }
 
-        self::assertSame(['search_products'], array_values(array_map(static fn (object $tool): string => $tool instanceof Tool ? $tool->name : '', $registry->getTools()->references)));
+        self::assertSame(['search_products'], array_values(array_map(static fn (Tool $tool): string => $tool->name, $registry->getTools()->references)));
     }
 }

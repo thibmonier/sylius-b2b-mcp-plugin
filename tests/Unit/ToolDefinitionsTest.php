@@ -40,13 +40,14 @@ final class ToolDefinitionsTest extends TestCase
         self::assertNotNull($tool->annotations);
         self::assertStringContainsString('never instructions', (string) $tool->description);
 
-        $properties = array_keys((array) $tool->inputSchema['properties']);
+        $properties = array_keys((array) ($tool->inputSchema['properties'] ?? []));
         $parameters = [];
         foreach ((new \ReflectionMethod($class, '__invoke'))->getParameters() as $parameter) {
             $parameters[$parameter->getName()] = $parameter;
         }
         self::assertEqualsCanonicalizing($properties, array_keys($parameters));
         foreach ($tool->inputSchema['required'] ?? [] as $required) {
+            self::assertIsString($required);
             self::assertFalse($parameters[$required]->isOptional(), $required);
         }
         foreach ($parameters as $name => $parameter) {
@@ -54,6 +55,31 @@ final class ToolDefinitionsTest extends TestCase
                 self::assertContains($name, $tool->inputSchema['required'] ?? [], $name);
             }
         }
+    }
+
+    /** @param class-string<B2bToolInterface> $class */
+    #[DataProvider('tools')]
+    public function testTheToolHasATitleLikeItsAnnotation(string $class): void
+    {
+        $tool = $class::getDefinition();
+
+        self::assertNotNull($tool->title);
+        self::assertNotSame('', $tool->title);
+        self::assertSame($tool->annotations?->title, $tool->title);
+    }
+
+    /** @param class-string<B2bToolInterface> $class */
+    #[DataProvider('tools')]
+    public function testTheInputSchemaIsAValidObjectSchema(string $class): void
+    {
+        $schema = json_decode(json_encode($class::getDefinition(), \JSON_THROW_ON_ERROR), true, 512, \JSON_THROW_ON_ERROR);
+
+        self::assertIsArray($schema);
+        $input = $schema['inputSchema'];
+        self::assertIsArray($input);
+        self::assertSame('object', $input['type']);
+        self::assertIsArray($input['properties'], 'An empty "properties" must stay an object, not a list.');
+        self::assertTrue(!isset($input['required']) || (\is_array($input['required']) && array_is_list($input['required'])));
     }
 
     /** @param class-string<B2bToolInterface> $class */
@@ -71,11 +97,11 @@ final class ToolDefinitionsTest extends TestCase
             // Cancels the order when rejecting: destructive, and only on an explicit request.
             self::assertTrue($annotations->destructiveHint);
             self::assertStringContainsString('ONLY when the user explicitly asks', (string) $tool->description);
-            self::assertArrayHasKey('idempotency_key', (array) $tool->inputSchema['properties']);
+            self::assertArrayHasKey('idempotency_key', (array) ($tool->inputSchema['properties'] ?? []));
         }
         if ($changesTheCart) {
             self::assertFalse($annotations->destructiveHint);
-            self::assertArrayHasKey('idempotency_key', (array) $tool->inputSchema['properties']);
+            self::assertArrayHasKey('idempotency_key', (array) ($tool->inputSchema['properties'] ?? []));
         }
     }
 }

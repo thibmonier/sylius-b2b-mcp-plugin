@@ -44,6 +44,7 @@ final readonly class QuickOrderAddTool implements B2bToolInterface
     {
         return new Tool(
             self::NAME,
+            'Quick order by SKU',
             [
                 'type' => 'object',
                 'properties' => [

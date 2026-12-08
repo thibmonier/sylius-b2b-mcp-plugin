@@ -14,6 +14,7 @@ use Tmonier\SyliusB2bMcpPlugin\Cart\CoreCartLinesAdder;
 use Tmonier\SyliusB2bMcpPlugin\Cart\CustomerCartProvider;
 use Tmonier\SyliusB2bMcpPlugin\Command\CreateClientCommand;
 use Tmonier\SyliusB2bMcpPlugin\Command\PurgeCommand;
+use Tmonier\SyliusB2bMcpPlugin\DependencyInjection\TmonierSyliusB2bMcpExtension;
 use Tmonier\SyliusB2bMcpPlugin\Controller\Admin\ConnectionController as AdminConnectionController;
 use Tmonier\SyliusB2bMcpPlugin\Controller\OAuth\AuthorizeController;
 use Tmonier\SyliusB2bMcpPlugin\Controller\OAuth\MetadataController;
@@ -226,7 +227,7 @@ return static function (ContainerConfigurator $container): void {
     // MCP tools (registered on the server of sylius/mcp-server-plugin)
 
     $services->set('tmonier_b2b_mcp.mcp.hidden_tools_registry', HiddenToolsRegistry::class)
-        ->decorate('mcp.registry')
+        ->decorate('mcp.server.' . TmonierSyliusB2bMcpExtension::SHOP_SERVER . '.registry')
         ->args([service('.inner'), param('tmonier_b2b_mcp.hidden_official_tools')]);
 
     $services->set('tmonier_b2b_mcp.mcp.tool_loader', B2bToolLoader::class)

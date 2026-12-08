@@ -42,6 +42,7 @@ final readonly class ReorderTool implements B2bToolInterface
     {
         return new Tool(
             self::NAME,
+            'Reorder',
             [
                 'type' => 'object',
                 'properties' => [

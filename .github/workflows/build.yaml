@@ -35,7 +35,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                # sylius/mcp-server-plugin 0.2 needs symfony/mcp-bundle 0.3: Symfony ^7.3 || ^8.0 (no 6.4).
+                # sylius/mcp-server-plugin 0.3 needs symfony/mcp-bundle 0.15 and mcp/sdk 0.9: Symfony ^7.4 || ^8.0 (no 6.4).
                 # Sylius 2.2: PHP >= 8.2, Symfony 7.4. Sylius 2.3: PHP >= 8.3, Symfony 7.4 / 8.0
                 # (Symfony 8 needs PHP 8.4; API Platform 5 and Symfony UX 3 are resolved there).
                 # https://github.com/Sylius/Sylius/blob/2.3/composer.json

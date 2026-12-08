@@ -47,6 +47,7 @@ final readonly class DecideApprovalTool implements B2bToolInterface
     {
         return new Tool(
             self::NAME,
+            'Approve or reject a purchase order',
             [
                 'type' => 'object',
                 'properties' => [

@@ -16,7 +16,10 @@ final class TmonierSyliusB2bMcpExtension extends AbstractResourceExtension imple
 {
     use PrependDoctrineMigrationsTrait;
 
-    public const DEFAULT_ENDPOINT_PATH = '/_mcp';
+    /** Server of sylius/mcp-server-plugin that carries the tools. */
+    public const SHOP_SERVER = 'sylius_shop';
+
+    public const DEFAULT_ENDPOINT_PATH = '/mcp/shop';
 
     public const TAG_ACCOUNT_USABILITY_CHECKER = 'tmonier_b2b_mcp.account_usability_checker';
 
@@ -149,7 +152,7 @@ final class TmonierSyliusB2bMcpExtension extends AbstractResourceExtension imple
         ];
     }
 
-    /** The configured path, else the HTTP path of symfony/mcp-bundle, else its default. */
+    /** The configured path, else the HTTP path of the "sylius_shop" server of symfony/mcp-bundle, else its default. */
     private function endpointPath(ContainerBuilder $container, ?string $configured): string
     {
         if (null !== $configured && '' !== $configured) {
@@ -160,13 +163,26 @@ final class TmonierSyliusB2bMcpExtension extends AbstractResourceExtension imple
         /** @var list<array<string, mixed>> $mcpConfigs */
         $mcpConfigs = $container->getExtensionConfig('mcp');
         foreach ($mcpConfigs as $mcpConfig) {
-            $http = $mcpConfig['http'] ?? null;
-            $candidate = \is_array($http) ? ($http['path'] ?? null) : null;
-            if (\is_string($candidate) && '' !== $candidate && !str_contains($candidate, '%')) {
-                $path = '/' . ltrim($candidate, '/');
+            $candidate = $this->shopServerPath($mcpConfig);
+            if (null !== $candidate) {
+                $path = $candidate;
             }
         }
 
         return $path;
+    }
+
+    /** @param array<string, mixed> $mcpConfig */
+    private function shopServerPath(array $mcpConfig): ?string
+    {
+        $servers = $mcpConfig['servers'] ?? null;
+        $server = \is_array($servers) ? ($servers[self::SHOP_SERVER] ?? null) : null;
+        $http = \is_array($server) ? ($server['http'] ?? null) : null;
+        $candidate = \is_array($http) ? ($http['path'] ?? null) : null;
+        if (!\is_string($candidate) || '' === $candidate || str_contains($candidate, '%')) {
+            return null;
+        }
+
+        return '/' . ltrim($candidate, '/');
     }
 }

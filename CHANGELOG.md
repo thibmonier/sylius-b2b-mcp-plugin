@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Compatible with `sylius/mcp-server-plugin` 0.3 (`symfony/mcp-bundle` 0.15, `mcp/sdk` 0.9); 0.2 is no longer supported.
+- Breaking: the default MCP endpoint is `/mcp/shop` (was `/_mcp`), read from `mcp.servers.sylius_shop.http.path`.
+  Connectors must be updated with the new URL; `endpoint_path` still overrides it.
+- The tools carry a `title`; the registry of the `sylius_shop` server is the one decorated to hide official tools.
+- symfony/mcp-bundle 0.15 accepts only `localhost` by default: list your shop host under
+  `mcp.servers.sylius_shop.http.allowed_hosts`.
+
 ## 1.2.3 (2026-10-25)
 
 - Fix: `symfony/lock` is now in `require` (the rate limiters need it; a Sylius-Standard project does not contain it).

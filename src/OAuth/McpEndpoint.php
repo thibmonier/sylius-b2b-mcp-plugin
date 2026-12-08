@@ -40,7 +40,7 @@ final readonly class McpEndpoint
 
     /**
      * Whether the request reaches the MCP controller of symfony/mcp-bundle. Decided on the route
-     * matched by the router (which decodes the path: /%5Fmcp is /_mcp), with the decoded path as
+     * matched by the router (which decodes the path: /%6Dcp/shop is /mcp/shop), with the decoded path as
      * a fallback when routing did not run yet.
      */
     public function isEndpoint(Request $request): bool

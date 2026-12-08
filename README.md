@@ -99,11 +99,11 @@ new consent.
 | PHP | 8.2+ (8.3+ with Sylius 2.3) |
 | Sylius | 2.2.9+, 2.3 |
 | Symfony | 7.4 (Sylius 2.2); 7.4, 8.x (Sylius 2.3) |
-| sylius/mcp-server-plugin | 0.2 (installed as a dependency, with symfony/mcp-bundle 0.3) |
+| sylius/mcp-server-plugin | 0.3 (installed as a dependency, with symfony/mcp-bundle 0.15 and mcp/sdk 0.9) |
 | league/oauth2-server | 9 (installed as a dependency) |
 
 **Symfony 6.4 is not supported**: symfony/mcp-bundle, which the official MCP plugin is built
-on, requires Symfony 7.3 or later. The official plugin is beta (0.x); see Limitations.
+on, requires Symfony 7.4 or later. The official plugin is beta (0.x); see Limitations.
 
 The shop must be reachable over **HTTPS on a public host name**: Claude and ChatGPT connect to
 it from their servers. Behind a reverse proxy, configure the
@@ -179,8 +179,11 @@ the OAuth metadata use `https` and the public host.
    clients registered but never connected, old idempotency keys, audit entries older than the
    retention period).
 
-The MCP endpoint is the HTTP path of symfony/mcp-bundle: `https://your-shop.example.com/_mcp`
-with sylius/mcp-server-plugin 0.2.
+The MCP endpoint is the HTTP path of the `sylius_shop` server of symfony/mcp-bundle:
+`https://your-shop.example.com/mcp/shop` with sylius/mcp-server-plugin 0.3.
+
+symfony/mcp-bundle 0.15 only accepts the `localhost` host by default. For your shop host name, list it
+under `mcp.servers.sylius_shop.http.allowed_hosts` (see the bundle documentation).
 
 ## Connecting an assistant
 
@@ -189,20 +192,20 @@ The customer needs a shop account on the channel (host name) of the URL.
 ### Claude (custom connector)
 
 1. In Claude (web or desktop): *Settings > Connectors > Add custom connector*.
-2. Name it after the shop, URL `https://your-shop.example.com/_mcp`, no client ID needed
+2. Name it after the shop, URL `https://your-shop.example.com/mcp/shop`, no client ID needed
    (Claude registers itself).
 3. *Connect*: Claude opens the shop; the customer signs in and clicks *Allow* on the consent
    page. On Team and Enterprise plans, an owner may have to add the connector first.
 
 Claude uses the callback `https://claude.ai/api/mcp/auth_callback` (and `claude.com`), allowed by
 default. Claude Code connects from a local callback (`claude mcp add --transport http shop
-https://your-shop.example.com/_mcp`): enable `allow_loopback_redirect_uris` for it.
+https://your-shop.example.com/mcp/shop`): enable `allow_loopback_redirect_uris` for it.
 
 ### ChatGPT (developer mode, Business and Enterprise)
 
 1. Enable developer mode (*Settings > Apps & Connectors > Advanced settings*), or ask the
    workspace admin on Business and Enterprise plans.
-2. *Create* a connector (app) with the URL `https://your-shop.example.com/_mcp` and OAuth
+2. *Create* a connector (app) with the URL `https://your-shop.example.com/mcp/shop` and OAuth
    authentication; ChatGPT registers itself.
 3. Connect: ChatGPT opens the shop for the sign-in and the consent.
 
@@ -253,7 +256,7 @@ final class ApprovedRegistrationChecker implements AccountUsabilityCheckerInterf
 ```
 
 - The checkers are asked at the OAuth consent (page and decision: a refused account gets a 403, no connection and
-  no authorization code) and at **every call of `/_mcp`**, after the token is resolved: an access token issued
+  no authorization code) and at **every call of `/mcp/shop`**, after the token is resolved: an access token issued
   before the refusal gets a 403 `access_denied` with `Cache-Control: private, no-store`, and the refusal is
   written to the audit log (tool `account_usability`, outcome `refused`, with your reason).
 - The first refusal wins; later checkers are not asked. A checker that throws refuses (fail closed): the error is
@@ -271,7 +274,7 @@ Optional, with the defaults:
 
 ```yaml
 tmonier_sylius_b2b_mcp:
-    endpoint_path: ~                 # defaults to mcp.http.path (symfony/mcp-bundle), then /_mcp
+    endpoint_path: ~                 # defaults to mcp.servers.sylius_shop.http.path (symfony/mcp-bundle), then /mcp/shop
     hidden_official_tools:           # tools of sylius/mcp-server-plugin not registered
         - create_order
         - add_item_to_order
@@ -314,12 +317,12 @@ tools then work next to the B2B ones, with a separate guest cart).
 
 - **Extension, not a second server.** The tools are registered on the server of
   symfony/mcp-bundle through its loader extension point (`mcp.loader`), the mechanism used by
-  sylius/mcp-server-plugin itself. A decorator of the MCP registry leaves out the hidden
+  sylius/mcp-server-plugin itself. A decorator of the registry of the `sylius_shop` server leaves out the hidden
   official tools.
 - **Authentication.** A request listener runs before the firewall on the MCP route (decided on
   the route matched by the router, so encoded spellings such as `/%5Fmcp` are covered): without a
   valid bearer token, the answer is a 401 with
-  `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource/_mcp"`,
+  `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource/mcp/shop"`,
   which starts the OAuth flow in Claude and ChatGPT. A shop session cookie is never enough.
   After the firewall, the shop user becomes the security token of the request (so the Sylius
   and plugin voters apply) and nothing is stored in a session.
@@ -373,10 +376,8 @@ quote requests.
 
 ## Limitations
 
-- **sylius/mcp-server-plugin is beta.** Its tagged 0.2 requires symfony/mcp-bundle 0.3 (January
-  2026); its main branch moved to mcp-bundle 0.13 with several servers (`/mcp/shop`), not tagged
-  yet. This plugin targets the tagged 0.2; the registration of the tools will need an update when
-  Sylius tags the next version.
+- **sylius/mcp-server-plugin is beta.** This plugin targets its 0.3 (symfony/mcp-bundle 0.15,
+  mcp/sdk 0.9, endpoint `/mcp/shop`); the next 0.x release may need an update again.
 - The official guest tools that stay (catalog) call the Shop API over HTTP as a guest, as
   before; they are not rate limited nor audited by this plugin.
 - No payment and no order completion in the assistant (on purpose): in-assistant checkout is not

@@ -79,15 +79,37 @@ final class TmonierSyliusB2bMcpExtensionTest extends TestCase
         self::assertNotContains(RequestQuoteTool::class, $this->tools($container));
     }
 
-    public function testTheEndpointPathFollowsTheMcpBundle(): void
+    public function testTheEndpointPathDefaultsToTheShopServerOfSylius(): void
+    {
+        self::assertSame('/mcp/shop', $this->prepended()->getParameter('tmonier_b2b_mcp.endpoint_path'));
+    }
+
+    public function testTheEndpointPathFollowsTheHttpPathOfTheShopServer(): void
+    {
+        $container = $this->prepended(['servers' => ['sylius_shop' => ['http' => ['path' => '/assistant']]]]);
+
+        self::assertSame('/assistant', $container->getParameter('tmonier_b2b_mcp.endpoint_path'));
+    }
+
+    public function testTheEndpointPathIgnoresTheOtherServers(): void
+    {
+        $container = $this->prepended(['servers' => ['other' => ['http' => ['path' => '/other']]]]);
+
+        self::assertSame('/mcp/shop', $container->getParameter('tmonier_b2b_mcp.endpoint_path'));
+    }
+
+    /** @param array<string, mixed> $mcpConfig */
+    private function prepended(array $mcpConfig = []): ContainerBuilder
     {
         $container = new ContainerBuilder();
         $container->setParameter('kernel.bundles', []);
         $container->registerExtension(new TmonierSyliusB2bMcpExtension());
-        $container->prependExtensionConfig('mcp', ['http' => ['path' => '/mcp/shop']]);
+        if ([] !== $mcpConfig) {
+            $container->prependExtensionConfig('mcp', $mcpConfig);
+        }
         (new TmonierSyliusB2bMcpExtension())->prepend($container);
 
-        self::assertSame('/mcp/shop', $container->getParameter('tmonier_b2b_mcp.endpoint_path'));
+        return $container;
     }
 
     /**

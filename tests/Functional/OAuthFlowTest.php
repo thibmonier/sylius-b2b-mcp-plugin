@@ -40,12 +40,12 @@ final class OAuthFlowTest extends WebTestCase
 
     public function testTheEndpointAsksForATokenAndPointsToItsMetadata(): void
     {
-        $this->client->request('POST', '/_mcp', [], [], ['CONTENT_TYPE' => 'application/json'], '{"jsonrpc":"2.0","id":1,"method":"tools/list"}');
+        $this->client->request('POST', '/mcp/shop', [], [], ['CONTENT_TYPE' => 'application/json'], '{"jsonrpc":"2.0","id":1,"method":"tools/list"}');
 
         self::assertResponseStatusCodeSame(401);
-        self::assertSame('Bearer resource_metadata="http://localhost/.well-known/oauth-protected-resource/_mcp", scope="b2b:read b2b:cart b2b:approve"', $this->client->getResponse()->headers->get('WWW-Authenticate'));
+        self::assertSame('Bearer resource_metadata="http://localhost/.well-known/oauth-protected-resource/mcp/shop", scope="b2b:read b2b:cart b2b:approve"', $this->client->getResponse()->headers->get('WWW-Authenticate'));
 
-        $this->client->request('POST', '/_mcp', [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer ' . str_repeat('a', 80)], '{}');
+        $this->client->request('POST', '/mcp/shop', [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer ' . str_repeat('a', 80)], '{}');
 
         self::assertResponseStatusCodeSame(401);
         self::assertStringContainsString('error="invalid_token"', (string) $this->client->getResponse()->headers->get('WWW-Authenticate'));
@@ -54,7 +54,7 @@ final class OAuthFlowTest extends WebTestCase
     /** The router decodes the path: an encoded spelling of the endpoint is the endpoint. */
     public function testEncodedSpellingsOfTheEndpointAlsoNeedAToken(): void
     {
-        foreach (['/%5Fmcp', '/_mc%70', '/%5F%6D%63%70'] as $path) {
+        foreach (['/%6Dcp/shop', '/mcp/%73hop', '/%6D%63%70/%73%68%6F%70'] as $path) {
             $this->client->request('POST', $path, [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json, text/event-stream'], '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"x","version":"1"}}}');
 
             self::assertResponseStatusCodeSame(401, $path);
@@ -62,7 +62,7 @@ final class OAuthFlowTest extends WebTestCase
         }
 
         $token = $this->accessToken($this->customer());
-        $this->client->request('POST', '/%5Fmcp', [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json, text/event-stream', 'HTTP_AUTHORIZATION' => 'Bearer ' . $token], '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"x","version":"1"}}}');
+        $this->client->request('POST', '/%6Dcp/shop', [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json, text/event-stream', 'HTTP_AUTHORIZATION' => 'Bearer ' . $token], '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"x","version":"1"}}}');
         self::assertResponseIsSuccessful();
         self::assertSame([], $this->client->getCookieJar()->allRawValues('http://localhost/'), 'Stateless on the encoded path too.');
     }
@@ -71,17 +71,17 @@ final class OAuthFlowTest extends WebTestCase
     {
         $this->loginShop($this->customer());
 
-        $this->client->request('POST', '/_mcp', [], [], ['CONTENT_TYPE' => 'application/json'], '{"jsonrpc":"2.0","id":1,"method":"tools/list"}');
+        $this->client->request('POST', '/mcp/shop', [], [], ['CONTENT_TYPE' => 'application/json'], '{"jsonrpc":"2.0","id":1,"method":"tools/list"}');
 
         self::assertResponseStatusCodeSame(401);
     }
 
     public function testMetadataDescribesTheResourceAndTheAuthorizationServer(): void
     {
-        $this->client->request('GET', '/.well-known/oauth-protected-resource/_mcp');
+        $this->client->request('GET', '/.well-known/oauth-protected-resource/mcp/shop');
         self::assertResponseIsSuccessful();
         $resource = $this->json();
-        self::assertSame('http://localhost/_mcp', $resource['resource']);
+        self::assertSame('http://localhost/mcp/shop', $resource['resource']);
         self::assertSame(['http://localhost'], $resource['authorization_servers']);
         // b2b:approve is listed because the test application enables approval decisions.
         self::assertSame(['b2b:read', 'b2b:cart', 'b2b:approve'], $resource['scopes_supported']);
@@ -295,7 +295,7 @@ final class OAuthFlowTest extends WebTestCase
         self::assertResponseStatusCodeSame(400);
         self::assertStringContainsString('invalid_target', (string) $this->client->getResponse()->getContent());
 
-        $this->client->request('GET', '/mcp-oauth/authorize?' . http_build_query($this->authorizeQuery($clientId, $challenge) + ['resource' => 'http://localhost/_mcp']));
+        $this->client->request('GET', '/mcp-oauth/authorize?' . http_build_query($this->authorizeQuery($clientId, $challenge) + ['resource' => 'http://localhost/mcp/shop']));
         self::assertResponseRedirects();
     }
 
