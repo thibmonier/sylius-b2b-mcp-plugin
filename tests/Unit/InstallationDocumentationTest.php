@@ -27,7 +27,7 @@ final class InstallationDocumentationTest extends TestCase
     #[DataProvider('readmes')]
     public function testTheRoutesOfThePluginAreImportedWithoutTheOnesOfTheMcpServer(string $readme): void
     {
-        $blocks = self::yamlBlocksImporting(self::PLUGIN_ROUTES, $this->read($readme));
+        $blocks = $this->yamlBlocksImporting(self::PLUGIN_ROUTES, $this->read($readme));
 
         self::assertCount(1, $blocks);
         self::assertStringNotContainsString(self::MCP_SERVER_ROUTES, $blocks[0]['yaml']);
@@ -36,7 +36,7 @@ final class InstallationDocumentationTest extends TestCase
     #[DataProvider('readmes')]
     public function testTheRoutesOfTheMcpServerAreImportedOnceAndOnlyWithoutFlex(string $readme): void
     {
-        $blocks = self::yamlBlocksImporting(self::MCP_SERVER_ROUTES, $this->read($readme));
+        $blocks = $this->yamlBlocksImporting(self::MCP_SERVER_ROUTES, $this->read($readme));
 
         self::assertCount(1, $blocks);
         self::assertMatchesRegularExpression('/^\s*# .*(without|sans) Flex/m', $blocks[0]['yaml']);
@@ -56,13 +56,13 @@ final class InstallationDocumentationTest extends TestCase
                 ```
             MD;
 
-        $blocks = self::yamlBlocksImporting(self::PLUGIN_ROUTES, $duplicated);
+        $blocks = $this->yamlBlocksImporting(self::PLUGIN_ROUTES, $duplicated);
 
         self::assertStringContainsString(self::MCP_SERVER_ROUTES, $blocks[0]['yaml']);
     }
 
     /** @return list<array{introduction: string, yaml: string}> */
-    private static function yamlBlocksImporting(string $resource, string $markdown): array
+    private function yamlBlocksImporting(string $resource, string $markdown): array
     {
         preg_match_all('/```yaml\n(.*?)```/s', $markdown, $matches, \PREG_OFFSET_CAPTURE);
         $blocks = [];

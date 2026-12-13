@@ -15,7 +15,7 @@ final class AdminMenuListenerTest extends TestCase
     public function testAddsMenuItemsUnderCustomers(): void
     {
         $factory = $this->createMock(FactoryInterface::class);
-        $factory->method('createItem')->willReturnCallback(fn (string $name, array $options = []) => new MenuItem($name, $factory));
+        $factory->method('createItem')->willReturnCallback(fn (string $name, array $options = []): \Knp\Menu\MenuItem => new MenuItem($name, $factory));
         $menu = new MenuItem('root', $factory);
         $customers = new MenuItem('customers', $factory);
         $menu->addChild($customers);
@@ -30,7 +30,7 @@ final class AdminMenuListenerTest extends TestCase
     public function testFallsBackToRootWhenNoCustomersSection(): void
     {
         $factory = $this->createMock(FactoryInterface::class);
-        $factory->method('createItem')->willReturnCallback(fn (string $name, array $options = []) => new MenuItem($name, $factory));
+        $factory->method('createItem')->willReturnCallback(fn (string $name, array $options = []): \Knp\Menu\MenuItem => new MenuItem($name, $factory));
         $menu = new MenuItem('root', $factory);
 
         $event = new MenuBuilderEvent($factory, $menu);
