@@ -15,7 +15,7 @@ final class AccountMenuListenerTest extends TestCase
     public function testAddsMenuItem(): void
     {
         $factory = $this->createMock(FactoryInterface::class);
-        $factory->method('createItem')->willReturnCallback(fn (string $name, array $options = []) => new MenuItem($name, $factory));
+        $factory->method('createItem')->willReturnCallback(fn (string $name, array $options = []): \Knp\Menu\MenuItem => new MenuItem($name, $factory));
         $menu = new MenuItem('account', $factory);
         $event = new MenuBuilderEvent($factory, $menu);
 

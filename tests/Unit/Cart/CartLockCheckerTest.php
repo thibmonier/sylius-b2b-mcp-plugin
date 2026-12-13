@@ -12,7 +12,7 @@ final class CartLockCheckerTest extends TestCase
 {
     public function testNotLockedWithoutChecker(): void
     {
-        $checker = new CartLockChecker(null);
+        $checker = new CartLockChecker();
         $cart = $this->createMock(OrderInterface::class);
         $cart->method('getId')->willReturn(1);
 
