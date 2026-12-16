@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Health probe `mcp.tool_errors` for the [platform health plugin](https://github.com/thibmonier/sylius-platform-health-plugin): tool calls of the log that ended in an error over the last 24 hours, warning from 1 error, critical from 20 errors or 25 % of the calls. The health plugin is only suggested (`suggest`), never required: the probe is loaded only when it is installed. Read-only aggregate query on the existing `created_at` index, no migration.
+
 ## 2.0.0 (2026-12-08)
 
 - Compatible with `sylius/mcp-server-plugin` 0.3 (`symfony/mcp-bundle` 0.15, `mcp/sdk` 0.9); 0.2 is no longer supported.

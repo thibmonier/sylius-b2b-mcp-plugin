@@ -31,6 +31,10 @@ tmonier_b2b_mcp:
         authorize_never: "Er kann niemals eine Bestellung aufgeben oder bezahlen und weder Ihr Konto noch Ihre Adressen oder Zahlungsmittel ändern. Sie können ihn jederzeit in Ihrem Konto trennen."
         approve: "Erlauben"
         deny: "Ablehnen"
+    health:
+        tool_errors:
+            ok: "Kein fehlgeschlagener Tool-Aufruf in den letzten 24 Stunden (%total% Aufrufe)"
+            errors: "%errors% von %total% MCP-Tool-Aufrufen in den letzten 24 Stunden fehlgeschlagen: siehe Aufrufprotokoll"
     scope:
         b2b_read: "Ihre Bestellungen, Angebote und Ihren Kreditauszug lesen und den Link zu Ihrem Warenkorb abrufen"
         b2b_cart: "Produkte in Ihren Warenkorb legen und Angebotsanfragen senden"

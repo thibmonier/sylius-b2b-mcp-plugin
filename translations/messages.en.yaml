@@ -31,6 +31,10 @@ tmonier_b2b_mcp:
         authorize_never: "It can never place or pay an order, nor change your account, addresses or payment methods. You can disconnect it at any time from your account."
         approve: "Allow"
         deny: "Deny"
+    health:
+        tool_errors:
+            ok: "No failed tool call in the last 24 hours (%total% calls)"
+            errors: "%errors% MCP tool calls failed out of %total% in the last 24 hours: see the tool call log"
     scope:
         b2b_read: "Read your orders, quotes and trade credit statement, and get the link to your cart"
         b2b_cart: "Add products to your cart and send quote requests"

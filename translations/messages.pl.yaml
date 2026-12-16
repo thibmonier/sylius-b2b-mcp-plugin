@@ -31,6 +31,10 @@ tmonier_b2b_mcp:
         authorize_never: "Nigdy nie będzie mógł złożyć ani opłacić zamówienia ani zmienić Twojego konta, adresów lub metod płatności. Możesz go odłączyć w dowolnym momencie na swoim koncie."
         approve: "Zezwól"
         deny: "Odmów"
+    health:
+        tool_errors:
+            ok: "Brak nieudanych wywołań narzędzi w ciągu ostatnich 24 godzin (%total% wywołań)"
+            errors: "%errors% z %total% wywołań narzędzi MCP nie powiodło się w ciągu ostatnich 24 godzin: zobacz dziennik wywołań"
     scope:
         b2b_read: "Odczytywać Twoje zamówienia, oferty i zestawienie kredytu kupieckiego oraz pobrać link do koszyka"
         b2b_cart: "Dodawać produkty do koszyka i wysyłać zapytania ofertowe"

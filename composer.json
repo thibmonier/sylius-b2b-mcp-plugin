@@ -46,6 +46,7 @@
         "symfony/webpack-encore-bundle": "^2.2",
         "tmonier/sylius-audit-log-plugin": "^1.0",
         "tmonier/sylius-company-accounts-plugin": "^1.0",
+        "tmonier/sylius-platform-health-plugin": "^0.5",
         "tmonier/sylius-purchase-approval-plugin": "^1.0",
         "tmonier/sylius-quick-order-plugin": "^1.1",
         "tmonier/sylius-quote-request-plugin": "^1.0",
@@ -57,7 +58,8 @@
         "tmonier/sylius-trade-credit-plugin": "get_trade_credit_statement tool (limit, available credit, open items, ageing)",
         "tmonier/sylius-company-accounts-plugin": "Company orders visible to the member (per the company voters) in list_my_orders, get_order and reorder",
         "tmonier/sylius-purchase-approval-plugin": "list_pending_approvals, the approval of an order in get_order, and (opt-in) decide_approval",
-        "tmonier/sylius-audit-log-plugin": "Tool calls, consents and revocations mirrored into its audit log and customer history"
+        "tmonier/sylius-audit-log-plugin": "Tool calls, consents and revocations mirrored into its audit log and customer history",
+        "tmonier/sylius-platform-health-plugin": "Shows the health probe of this plugin (failed tool calls) on the administration page and dashboard"
     },
     "config": {
         "sort-packages": true,

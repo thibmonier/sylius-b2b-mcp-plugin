@@ -31,6 +31,10 @@ tmonier_b2b_mcp:
         authorize_never: "Nunca podrá realizar ni pagar un pedido, ni modificar tu cuenta, tus direcciones o tus medios de pago. Puedes desconectarlo en cualquier momento desde tu cuenta."
         approve: "Permitir"
         deny: "Denegar"
+    health:
+        tool_errors:
+            ok: "Ninguna llamada de herramienta fallida en las últimas 24 horas (%total% llamadas)"
+            errors: "%errors% llamadas de herramientas MCP fallidas de %total% en las últimas 24 horas: consulte el registro de llamadas"
     scope:
         b2b_read: "Leer tus pedidos, presupuestos y extracto de crédito, y obtener el enlace a tu carrito"
         b2b_cart: "Añadir productos a tu carrito y enviar solicitudes de presupuesto"

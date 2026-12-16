@@ -405,6 +405,18 @@ des demandes de devis.
   mais pas la suppression d'un client (pas de clé étrangère dans ce plugin).
 - Testé localement avec MySQL 8.4 ; les jobs MariaDB et PostgreSQL de la matrice CI n'ont pas été exécutés localement.
 
+## Sondes de santé
+
+Si [`tmonier/sylius-platform-health-plugin`](https://github.com/thibmonier/sylius-platform-health-plugin) (`^0.5`) est installé, le plugin affiche une sonde dans la catégorie **Plugins** de la page de santé, du tableau de bord et de `tmonier:health:check`. Le plugin de santé n'est que suggéré : sans lui, rien n'est chargé et rien ne change.
+
+| Identifiant | Mesure | `ok` | `warning` | `critical` |
+|---|---|---|---|---|
+| `mcp.tool_errors` | appels d'outils du journal avec le résultat `error` sur les dernières 24 h | aucune erreur | au moins 1 erreur | au moins 20 erreurs, ou au moins 25 % des appels |
+
+- Lecture seule, une requête agrégée sur l'index `created_at` existant, aucune entité chargée, aucune migration. Au-delà de 500, le résumé affiche « 500+ ».
+- Le résumé donne des comptes seulement : jamais de client, d'argument ni de message d'exception. Un résultat autre que `ok` renvoie vers le journal des appels d'outils.
+- Une sonde dont la requête échoue répond `unknown` (la cause va au journal, pas à la page).
+
 ## Développement
 
 ```bash

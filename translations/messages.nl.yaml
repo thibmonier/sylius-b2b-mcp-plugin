@@ -31,6 +31,10 @@ tmonier_b2b_mcp:
         authorize_never: "De assistent kan nooit een bestelling plaatsen of betalen, en uw account, adressen of betaalmiddelen niet wijzigen. U kunt hem altijd loskoppelen via uw account."
         approve: "Toestaan"
         deny: "Weigeren"
+    health:
+        tool_errors:
+            ok: "Geen mislukte toolaanroep in de afgelopen 24 uur (%total% aanroepen)"
+            errors: "%errors% van %total% MCP-toolaanroepen mislukt in de afgelopen 24 uur: zie het aanroeplogboek"
     scope:
         b2b_read: "Uw bestellingen, offertes en kredietoverzicht lezen en de link naar uw winkelwagen ophalen"
         b2b_cart: "Producten aan uw winkelwagen toevoegen en offerteaanvragen versturen"
