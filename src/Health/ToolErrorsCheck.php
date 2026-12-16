@@ -7,6 +7,7 @@ namespace Tmonier\SyliusB2bMcpPlugin\Health;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Translation\TranslatableMessage;
 use Tmonier\SyliusB2bMcpPlugin\Audit\ToolCallCounterInterface;
+use Tmonier\SyliusPlatformHealthPlugin\Health\HealthActionLink;
 use Tmonier\SyliusPlatformHealthPlugin\Health\HealthCategory;
 use Tmonier\SyliusPlatformHealthPlugin\Health\HealthCheckInterface;
 use Tmonier\SyliusPlatformHealthPlugin\Health\HealthResult;
@@ -18,6 +19,10 @@ use Tmonier\SyliusPlatformHealthPlugin\Health\HealthResult;
  */
 final readonly class ToolErrorsCheck implements HealthCheckInterface
 {
+    private const COUNT_LIMIT = 500;
+
+    private const CRITICAL_AT = 20;
+
     public function __construct(
         private ToolCallCounterInterface $counter,
         private ClockInterface $clock,
@@ -36,8 +41,21 @@ final readonly class ToolErrorsCheck implements HealthCheckInterface
 
     public function run(): HealthResult
     {
-        $this->counter->since($this->clock->now());
+        $count = $this->counter->since($this->clock->now()->modify('-24 hours'));
+        if (0 === $count->errors) {
+            return HealthResult::ok(new TranslatableMessage('tmonier_b2b_mcp.health.tool_errors.ok', ['%total%' => $this->capped($count->total)]));
+        }
 
-        return HealthResult::ok(new TranslatableMessage('tmonier_b2b_mcp.health.tool_errors.ok'));
+        $summary = new TranslatableMessage('tmonier_b2b_mcp.health.tool_errors.errors', ['%errors%' => $this->capped($count->errors), '%total%' => $this->capped($count->total)]);
+        $action = new HealthActionLink('tmonier_b2b_mcp_admin_tool_call_index');
+        // A quarter of the calls or more, however few: integer arithmetic, no rounding at the border.
+        $critical = $count->errors >= self::CRITICAL_AT || $count->errors * 4 >= $count->total;
+
+        return $critical ? HealthResult::critical($summary, action: $action) : HealthResult::warning($summary, action: $action);
+    }
+
+    private function capped(int $count): string
+    {
+        return $count > self::COUNT_LIMIT ? self::COUNT_LIMIT . '+' : (string) $count;
     }
 }

@@ -393,6 +393,18 @@ quote requests.
   the deletion of a customer does not (no foreign key in that plugin).
 - Tested locally with MySQL 8.4; the MariaDB and PostgreSQL jobs of the CI matrix were not run locally.
 
+## Health probes
+
+If [`tmonier/sylius-platform-health-plugin`](https://github.com/thibmonier/sylius-platform-health-plugin) (`^0.5`) is installed, the plugin shows one probe in the **Plugins** category of the health page, the dashboard and `tmonier:health:check`. The health plugin is only suggested: without it nothing is loaded and nothing changes.
+
+| Identifier | Measures | `ok` | `warning` | `critical` |
+|---|---|---|---|---|
+| `mcp.tool_errors` | tool calls of the log with the outcome `error` over the last 24 hours | no error | at least 1 error | at least 20 errors, or at least 25 % of the calls |
+
+- Read-only, one aggregate query on the existing `created_at` index, no entity loaded, no migration. Counts above 500 read "500+".
+- The summary gives counts only: never a customer, an argument or an exception message. A non-`ok` result links to the tool call log.
+- A probe whose query fails answers `unknown` (the cause goes to the log, not to the page).
+
 ## Development
 
 ```bash
