@@ -11,6 +11,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Tmonier\SyliusB2bMcpPlugin\Account\AccountUsabilityCheckerInterface;
+use Tmonier\SyliusPlatformHealthPlugin\Health\HealthCheckInterface;
 
 final class TmonierSyliusB2bMcpExtension extends AbstractResourceExtension implements PrependExtensionInterface
 {
@@ -35,6 +36,17 @@ final class TmonierSyliusB2bMcpExtension extends AbstractResourceExtension imple
     public const PURCHASE_APPROVAL_BUNDLE = \Tmonier\SyliusPurchaseApprovalPlugin\TmonierSyliusPurchaseApprovalPlugin::class;
 
     public const AUDIT_LOG_BUNDLE = \Tmonier\SyliusAuditLogPlugin\TmonierSyliusAuditLogPlugin::class;
+
+    /** @var \Closure(string): bool */
+    private readonly \Closure $interfaceExists;
+
+    /**
+     * @param (\Closure(string): bool)|null $interfaceExists
+     */
+    public function __construct(?\Closure $interfaceExists = null)
+    {
+        $this->interfaceExists = $interfaceExists ?? interface_exists(...);
+    }
 
     public function load(array $configs, ContainerBuilder $container): void
     {
@@ -80,6 +92,11 @@ final class TmonierSyliusB2bMcpExtension extends AbstractResourceExtension imple
             $enabled[] = self::AUDIT_LOG_BUNDLE;
         }
         $container->setParameter('tmonier_b2b_mcp.enabled_integrations', $enabled);
+
+        // HealthCheckInterface::class is only a string here: it does not load the interface, so a shop without the health plugin never hits a fatal error.
+        if (($this->interfaceExists)(HealthCheckInterface::class)) {
+            $loader->load('health_checks.php');
+        }
     }
 
     public function prepend(ContainerBuilder $container): void

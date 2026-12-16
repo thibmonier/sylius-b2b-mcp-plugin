@@ -21,3 +21,6 @@ tmonier_sylius_purchase_approval:
 
 tmonier_sylius_audit_log:
     resource: "@TmonierSyliusAuditLogPlugin/config/routes.yaml"
+
+tmonier_sylius_platform_health:
+    resource: "@TmonierSyliusPlatformHealthPlugin/config/routes.yaml"
