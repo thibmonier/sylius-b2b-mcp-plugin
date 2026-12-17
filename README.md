@@ -99,7 +99,7 @@ new consent.
 | PHP | 8.2+ (8.3+ with Sylius 2.3) |
 | Sylius | 2.2.9+, 2.3 |
 | Symfony | 7.4 (Sylius 2.2); 7.4, 8.x (Sylius 2.3) |
-| sylius/mcp-server-plugin | 0.3 (installed as a dependency, with symfony/mcp-bundle 0.15 and mcp/sdk 0.9) |
+| sylius/mcp-server-plugin | 0.3 or 0.4, 0.4 recommended (installed as a dependency, with symfony/mcp-bundle 0.15 and mcp/sdk 0.9) |
 | league/oauth2-server | 9 (installed as a dependency) |
 
 **Symfony 6.4 is not supported**: symfony/mcp-bundle, which the official MCP plugin is built
@@ -180,7 +180,18 @@ the OAuth metadata use `https` and the public host.
    retention period).
 
 The MCP endpoint is the HTTP path of the `sylius_shop` server of symfony/mcp-bundle:
-`https://your-shop.example.com/mcp/shop` with sylius/mcp-server-plugin 0.3.
+`https://your-shop.example.com/mcp/shop` with sylius/mcp-server-plugin 0.3 and 0.4.
+
+sylius/mcp-server-plugin 0.4 fixes a server-side request forgery through the `Host` header
+([GHSA-2rxv-w6fp-7rw6](https://github.com/Sylius/McpServerPlugin/security/advisories/GHSA-2rxv-w6fp-7rw6)):
+its tools no longer derive the Shop API address from the request. Set it before updating, or
+the official tools call `https://localhost:8000`:
+
+```dotenv
+SYLIUS_MCP_SERVER_API_SHOP_BASE_URI=https://your-shop.example.com/api/v2/shop/
+```
+
+See its [upgrade notes](https://github.com/Sylius/McpServerPlugin/blob/v0.4.0/UPGRADE.md).
 
 symfony/mcp-bundle 0.15 only accepts the `localhost` host by default. For your shop host name, list it
 under `mcp.servers.sylius_shop.http.allowed_hosts` (see the bundle documentation).
@@ -376,7 +387,7 @@ quote requests.
 
 ## Limitations
 
-- **sylius/mcp-server-plugin is beta.** This plugin targets its 0.3 (symfony/mcp-bundle 0.15,
+- **sylius/mcp-server-plugin is beta.** This plugin supports its 0.3 and 0.4 (symfony/mcp-bundle 0.15,
   mcp/sdk 0.9, endpoint `/mcp/shop`); the next 0.x release may need an update again.
 - The official guest tools that stay (catalog) call the Shop API over HTTP as a guest, as
   before; they are not rate limited nor audited by this plugin.

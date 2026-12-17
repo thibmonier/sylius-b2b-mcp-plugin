@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.1.1 (2026-12-17)
+
+- Compatible with `sylius/mcp-server-plugin` 0.4, which fixes a server-side request forgery through the `Host` header of MCP requests ([GHSA-2rxv-w6fp-7rw6](https://github.com/Sylius/McpServerPlugin/security/advisories/GHSA-2rxv-w6fp-7rw6), CVE-2026-151211). 0.3 is still allowed. Before updating to 0.4, set `SYLIUS_MCP_SERVER_API_SHOP_BASE_URI` (see the README).
+
 ## 2.1.0 (2026-12-17)
 
 - Health probe `mcp.tool_errors` for the [platform health plugin](https://github.com/thibmonier/sylius-platform-health-plugin): tool calls of the log that ended in an error over the last 24 hours, warning from 1 error, critical from 20 errors or 25 % of the calls. The health plugin is only suggested (`suggest`), never required: the probe is loaded only when it is installed. Read-only aggregate query on the existing `created_at` index, no migration.
