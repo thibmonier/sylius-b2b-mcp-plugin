@@ -19,7 +19,7 @@
         "mcp/sdk": "^0.9",
         "nyholm/psr7": "^1.8",
         "php": "^8.2",
-        "sylius/mcp-server-plugin": "^0.3",
+        "sylius/mcp-server-plugin": "^0.3 || ^0.4",
         "sylius/sylius": "^2.2.9 || ^2.3",
         "symfony/clock": "^7.4 || ^8.0",
         "symfony/lock": "^7.4 || ^8.0",

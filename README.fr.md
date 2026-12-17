@@ -105,7 +105,7 @@ l'autorisation : chaque validateur doit la cocher de nouveau lors d'un nouveau c
 | PHP | 8.2+ (8.3+ avec Sylius 2.3) |
 | Sylius | 2.2.9+, 2.3 |
 | Symfony | 7.4 (Sylius 2.2) ; 7.4, 8.x (Sylius 2.3) |
-| sylius/mcp-server-plugin | 0.3 (installé comme dépendance, avec symfony/mcp-bundle 0.15 et mcp/sdk 0.9) |
+| sylius/mcp-server-plugin | 0.3 ou 0.4, 0.4 recommandée (installé comme dépendance, avec symfony/mcp-bundle 0.15 et mcp/sdk 0.9) |
 | league/oauth2-server | 9 (installé comme dépendance) |
 
 **Symfony 6.4 n'est pas pris en charge** : symfony/mcp-bundle, sur lequel repose le plugin MCP
@@ -187,7 +187,18 @@ métadonnées OAuth utilisent `https` et l'hôte public.
    journal d'audit plus anciennes que la durée de conservation).
 
 Le point d'accès MCP est le chemin HTTP du serveur `sylius_shop` de symfony/mcp-bundle :
-`https://your-shop.example.com/mcp/shop` avec sylius/mcp-server-plugin 0.3.
+`https://your-shop.example.com/mcp/shop` avec sylius/mcp-server-plugin 0.3 et 0.4.
+
+sylius/mcp-server-plugin 0.4 corrige une falsification de requête côté serveur (SSRF) via l'en-tête `Host`
+([GHSA-2rxv-w6fp-7rw6](https://github.com/Sylius/McpServerPlugin/security/advisories/GHSA-2rxv-w6fp-7rw6)) :
+ses outils ne déduisent plus l'adresse de l'API Shop de la requête. Renseignez-la avant la mise à jour,
+sinon les outils officiels appellent `https://localhost:8000` :
+
+```dotenv
+SYLIUS_MCP_SERVER_API_SHOP_BASE_URI=https://your-shop.example.com/api/v2/shop/
+```
+
+Voir ses [notes de mise à jour](https://github.com/Sylius/McpServerPlugin/blob/v0.4.0/UPGRADE.md).
 
 symfony/mcp-bundle 0.15 n'accepte par défaut que l'hôte `localhost`. Pour le nom d'hôte de votre boutique,
 listez-le sous `mcp.servers.sylius_shop.http.allowed_hosts` (voir la documentation du bundle).
@@ -388,7 +399,7 @@ des demandes de devis.
 
 ## Limitations connues
 
-- **sylius/mcp-server-plugin est en bêta.** Ce plugin cible sa version 0.3 (symfony/mcp-bundle 0.15,
+- **sylius/mcp-server-plugin est en bêta.** Ce plugin prend en charge ses versions 0.3 et 0.4 (symfony/mcp-bundle 0.15,
   mcp/sdk 0.9, point d'accès `/mcp/shop`) ; la prochaine version 0.x pourra demander une nouvelle mise à jour.
 - Les outils invités officiels qui restent (catalogue) appellent l'API de la boutique en HTTP en tant qu'invité, comme
   auparavant ; ils ne sont ni limités en débit ni audités par ce plugin.
