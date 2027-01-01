@@ -130,7 +130,7 @@ final readonly class McpAuthenticationListener
         }
 
         if (
-            !$token instanceof \Tmonier\SyliusB2bMcpPlugin\Entity\OAuthToken || !$connection instanceof \Tmonier\SyliusB2bMcpPlugin\Entity\ConnectionInterface || !$customer instanceof CustomerInterface ||
+            !$token instanceof \Tmonier\SyliusB2bMcpPlugin\Entity\OAuthToken || !$customer instanceof CustomerInterface ||
             !$user instanceof ShopUserInterface || !$user->isEnabled() ||
             !$channel instanceof ChannelInterface || $connection->getChannelCode() !== $channel->getCode()
         ) {
