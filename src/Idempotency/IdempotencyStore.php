@@ -65,10 +65,10 @@ final readonly class IdempotencyStore
                 ]);
 
                 return null;
-            } catch (UniqueConstraintViolationException) {
+            } catch (UniqueConstraintViolationException $e) {
                 $row = $this->find($customerId, $tool, $key);
                 if (null === $row) {
-                    throw new ToolRefusal('This idempotency key is being used by another call. Retry in a moment.');
+                    throw new ToolRefusal('This idempotency key is being used by another call. Retry in a moment.', previous: $e);
                 }
             }
         }
